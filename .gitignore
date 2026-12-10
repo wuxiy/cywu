@@ -5,3 +5,5 @@ node_modules/
 # https://github.com/actions/setup-node/blob/main/docs/advanced-usage.md#caching-packages-data
 #package-lock.json
 .hugo_build.lock
+__pycache__/
+*.py[cod]

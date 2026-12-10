@@ -1,0 +1,8 @@
+{{- $index := slice -}}
+{{- range site.RegularPages -}}
+  {{- if and (not .Params.searchHidden) (ne .Layout "archives") (ne .Layout "search") -}}
+    {{- $text := partial "issue_text.html" . -}}
+    {{- $index = $index | append (dict "title" .Title "content" $text "permalink" .Permalink "summary" ($text | truncate 180)) -}}
+  {{- end -}}
+{{- end -}}
+{{- $index | jsonify -}}

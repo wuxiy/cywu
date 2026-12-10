@@ -1,0 +1,4 @@
+{{- $page := . }}
+{{- with .Params.contentKey }}{{ $key := . }}{{ with hugo.Data.posts }}{{ with index . $key }}{{ with .tocHTML }}
+<details class="toc" {{ if ($page.Param "TocOpen") }}open{{ end }}><summary>目录</summary><div class="inner">{{ . | safeHTML }}</div></details>
+{{- end }}{{ end }}{{ end }}{{ end }}

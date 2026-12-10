@@ -1,0 +1,68 @@
+name: 发布博客
+
+on:
+  push:
+    branches: [main]
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled]
+  issue_comment:
+    types: [created, edited, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 获取仓库和主题
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: 准备 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 配置 Pages
+        id: pages
+        uses: actions/configure-pages@v5
+      - name: 安装固定版本的 isite 和 Hugo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          gh release download v0.4.1 --repo kemingy/isite --pattern 'isite_0.4.1_linux_amd64.tar.gz'
+          gh release download v0.168.0 --repo gohugoio/hugo --pattern 'hugo_extended_0.168.0_linux-amd64.tar.gz'
+          echo '263e3f0ca616cc2164aef52e6e177bba73bffde6aa6cc4e8e7c4847b865fb419  isite_0.4.1_linux_amd64.tar.gz' | sha256sum -c -
+          echo '787f100057328824f38c6ad7c87ff10d6451ae0a7bc39cedaad0dd2bcde17e53  hugo_extended_0.168.0_linux-amd64.tar.gz' | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/blog-bin"
+          tar -xzf isite_0.4.1_linux_amd64.tar.gz -C "$RUNNER_TEMP/blog-bin" isite
+          tar -xzf hugo_extended_0.168.0_linux-amd64.tar.gz -C "$RUNNER_TEMP/blog-bin" hugo
+          echo "$RUNNER_TEMP/blog-bin" >> "$GITHUB_PATH"
+      - name: 构建博客
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BLOG_OWNER: ${{ github.repository_owner }}
+          BLOG_REPO: ${{ github.event.repository.name }}
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: bash scripts/build.sh "${PAGES_BASE_URL%/}/" "$RUNNER_TEMP/blog-public"
+      - name: 上传 Pages 内容
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/blog-public
+      - name: 部署到 Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

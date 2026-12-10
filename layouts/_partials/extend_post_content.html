@@ -1,0 +1,22 @@
+{{- with .Params.contentKey }}
+  {{- $key := . }}
+  {{- with hugo.Data.posts }}{{ with index . $key }}{{ with .bodyHTML }}
+  <div class="post-content md-content">{{ . | safeHTML }}</div>
+  {{- end }}{{ end }}{{ end }}
+  {{- with $.Params.reactions }}
+  {{- if or (gt .thumbs_up 0) (gt .thumbs_down 0) (gt .laugh 0) (gt .hooray 0) (gt .confused 0) (gt .heart 0) (gt .rocket 0) (gt .eyes 0) }}
+  <div class="isite-reactions" aria-label="回应">
+    {{- if gt .thumbs_up 0 }}<span>👍 {{ .thumbs_up }}</span>{{ end }}{{ if gt .thumbs_down 0 }}<span>👎 {{ .thumbs_down }}</span>{{ end }}{{ if gt .laugh 0 }}<span>😄 {{ .laugh }}</span>{{ end }}{{ if gt .hooray 0 }}<span>🎉 {{ .hooray }}</span>{{ end }}{{ if gt .confused 0 }}<span>😕 {{ .confused }}</span>{{ end }}{{ if gt .heart 0 }}<span>❤️ {{ .heart }}</span>{{ end }}{{ if gt .rocket 0 }}<span>🚀 {{ .rocket }}</span>{{ end }}{{ if gt .eyes 0 }}<span>👀 {{ .eyes }}</span>{{ end }}
+  </div>
+  {{- end }}{{ end }}
+  <section class="isite-comments" aria-labelledby="comments-heading">
+    <h2 id="comments-heading">讨论</h2>
+    <p>欢迎前往 <a href="{{ $.Params.issueURL }}">GitHub Issue</a> 交流。</p>
+    {{- with hugo.Data.comments }}{{ with index . $key }}{{ range . }}
+    <article class="isite-comment">
+      <header>{{ if .url }}<a href="{{ .url }}">{{ end }}{{ if .avatar }}<img src="{{ .avatar }}" alt="" width="32" height="32" loading="lazy">{{ end }}<strong>{{ .author }}</strong>{{ if .url }}</a>{{ end }} <time>{{ .updated }}</time></header>
+      <div class="isite-comment-body md-content">{{ .body | safeHTML }}</div>
+    </article>
+    {{- end }}{{ end }}{{ end }}
+  </section>
+{{- end }}

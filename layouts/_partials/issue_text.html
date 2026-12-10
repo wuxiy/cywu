@@ -1,0 +1,8 @@
+{{- $text := .Plain -}}
+{{- with .Params.contentKey -}}
+  {{- $key := . -}}
+  {{- with hugo.Data.posts -}}
+    {{- with index . $key -}}{{- $text = .bodyHTML | replaceRE `(?i)</(p|h[1-6]|li|blockquote|pre|div)>` `$0 ` | plainify | htmlUnescape -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $text -}}
