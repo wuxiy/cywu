@@ -23,5 +23,6 @@ cp "$root_dir/hugo.toml" "$site_dir/hugo.toml"
 cp -R "$root_dir/content/." "$site_dir/content/"
 cp -R "$root_dir/layouts/." "$site_dir/layouts/"
 cp -R "$root_dir/assets/." "$site_dir/assets/"
+cp -R "$root_dir/static/." "$site_dir/static/"
 "$python" "$root_dir/scripts/prepare_generated.py" --site "$site_dir" --owner "$owner" --repo "$repo"
 hugo --source "$site_dir" --destination "$output_dir" --baseURL "$base_url" --minify --cleanDestinationDir

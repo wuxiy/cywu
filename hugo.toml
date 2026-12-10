@@ -26,6 +26,10 @@ enableRobotsTXT = true
   ShowToc = true
   DateFormat = '2006-01-02'
 
+[params.assets]
+  favicon = 'favicon.svg'
+  safari_pinned_tab = 'favicon.svg'
+
 [[menu.main]]
   name = '文章'
   url = '/'
